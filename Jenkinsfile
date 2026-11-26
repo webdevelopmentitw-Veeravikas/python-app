@@ -90,7 +90,30 @@ pipeline {
                 }
             }
         }
-        
+
+        stage('Push to Docker Hub') {
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'docker-creds',
+                usernameVariable: 'DOCKER_USER',
+                passwordVariable: 'DOCKER_PASS'
+            )
+        ]) {
+            sh '''
+                set -e
+
+                echo "$DOCKER_PASS" | docker login \
+                  -u "$DOCKER_USER" --password-stdin
+
+                docker push veeravikas/python-exam-app:${BUILD_NUMBER}
+                docker push veeravikas/python-exam-app:latest
+
+                docker logout
+            '''
+        }
+    }
+}
        
 
         // 5. AWS ECR Push
